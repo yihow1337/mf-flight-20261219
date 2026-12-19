@@ -1,0 +1,7 @@
+# Local build output and scratch; the entry itself is game/, screenshots/, the root *.ts and docs.
+/out/
+/output/
+/tmp/
+*.log
+.DS_Store
+node_modules/

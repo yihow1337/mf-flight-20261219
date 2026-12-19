@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SKYWARD: CANYON CORRIDOR</title>
+<meta name="description" content="Fly the VIREO SR-2 through a procedural gorge, over an alpine pass and onto a coastal runway in a squall. Keyboard and mouse, no downloads, no network.">
+<style>
+  :root {
+    --green: #7effb2;
+    --amber: #ffbc56;
+    --red: #ff6060;
+    --ink: #04070b;
+    --panel: rgba(8, 14, 20, 0.80);
+    --edge: rgba(126, 255, 178, 0.34);
+    --mono: ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace;
+  }
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--ink);
+    color: var(--green);
+    font-family: var(--mono);
+  }
+  #view {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: #0a1018;
+  }
+  #cards {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  #cards.hidden { display: none; }
+  .card {
+    pointer-events: auto;
+    background: var(--panel);
+    border: 1px solid var(--edge);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55), 0 24px 70px rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(2px);
+  }
+  .card.hidden { display: none; }
+
+  /* ---- title / mission select ---- */
+  #titleCard {
+    display: grid;
+    grid-template-columns: 30rem 1fr;
+    gap: 0;
+    width: min(92vw, 1180px);
+    max-height: 92vh;
+  }
+  .brand {
+    padding: 1.5rem 1.6rem;
+    border-right: 1px solid var(--edge);
+    background: linear-gradient(170deg, rgba(14, 28, 42, 0.85), rgba(6, 10, 16, 0.9));
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 2.45rem;
+    line-height: 1.02;
+    letter-spacing: 0.015em;
+    color: #eaf7ff;
+    text-shadow: 0 0 22px rgba(126, 255, 178, 0.3);
+  }
+  .brand h1 span { display: block; color: var(--amber); font-size: 1.5rem; letter-spacing: 0.22em; }
+  .brand .tagline { margin: 0.7rem 0 1.1rem; color: #9fb6c6; font-size: 0.86rem; line-height: 1.5; }
+  .brand .airframe {
+    border-top: 1px solid var(--edge);
+    border-bottom: 1px solid var(--edge);
+    padding: 0.55rem 0;
+    margin-bottom: 0.85rem;
+    color: var(--green);
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+  }
+  .controlRow {
+    display: flex;
+    gap: 0.6rem;
+    align-items: baseline;
+    font-size: 0.76rem;
+    line-height: 1.75;
+    color: #c6d6e2;
+  }
+  .controlRow kbd {
+    flex: 0 0 8.5rem;
+    color: var(--amber);
+    font-family: var(--mono);
+    letter-spacing: 0.02em;
+  }
+  #missionList {
+    padding: 1.1rem 1.2rem;
+    overflow: auto;
+    display: grid;
+    gap: 0.7rem;
+    align-content: start;
+  }
+  .mission {
+    display: grid;
+    grid-template-columns: 2.4rem 1fr;
+    gap: 0.9rem;
+    text-align: left;
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    background: rgba(10, 20, 28, 0.72);
+    border: 1px solid rgba(126, 255, 178, 0.16);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .mission.selected {
+    border-color: var(--amber);
+    background: rgba(40, 30, 14, 0.7);
+    box-shadow: inset 0 0 0 1px rgba(255, 188, 86, 0.25);
+  }
+  .mission .key {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border: 1px solid var(--amber);
+    color: var(--amber);
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+  .mission b { display: block; color: #eaf7ff; font-size: 1.02rem; letter-spacing: 0.06em; }
+  .mission i { display: block; color: var(--amber); font-style: normal; font-size: 0.78rem; margin-top: 0.12rem; }
+  .mission p { margin: 0.45rem 0 0.35rem; color: #a9bccb; font-size: 0.76rem; line-height: 1.52; }
+  .mission u { display: block; text-decoration: none; color: var(--green); font-size: 0.76rem; }
+  .mission em { display: block; margin-top: 0.3rem; color: #74899a; font-style: normal; font-size: 0.72rem; letter-spacing: 0.06em; }
+
+  /* ---- pause and debrief ---- */
+  #pauseCard, #debriefCard { width: min(90vw, 760px); padding: 1.4rem 1.6rem; }
+  #pauseCard h2, #debriefCard h2 {
+    margin: 0 0 0.8rem;
+    font-size: 1.25rem;
+    letter-spacing: 0.22em;
+    color: var(--amber);
+  }
+  .outcome { margin: 0 0 1rem; font-size: 1.5rem; line-height: 1.25; }
+  .outcome.good { color: var(--green); }
+  .outcome.bad { color: var(--red); }
+  .scoreRow {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px dotted rgba(126, 255, 178, 0.18);
+    padding: 0.26rem 0;
+    font-size: 0.85rem;
+    color: #c6d6e2;
+  }
+  .scoreRow b { color: var(--green); }
+  .totalRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: 0.9rem;
+    font-size: 1.1rem;
+    letter-spacing: 0.14em;
+    color: var(--amber);
+  }
+  .totalRow span:last-child { font-size: 2rem; color: #eaf7ff; }
+  #debriefStats { margin-top: 0.6rem; color: #8ea4b4; font-size: 0.78rem; }
+  .footnote { margin-top: 1rem; color: #7f93a3; font-size: 0.78rem; line-height: 1.6; }
+  .footnote b { color: var(--amber); }
+
+  #hint {
+    position: fixed;
+    left: 50%;
+    bottom: 0.7rem;
+    transform: translateX(-50%);
+    color: rgba(190, 212, 226, 0.72);
+    font-size: 0.74rem;
+    letter-spacing: 0.04em;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    pointer-events: none;
+  }
+  #status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="SKYWARD: Canyon Corridor — fly the VIREO SR-2 through canyon gates and land on a coastal runway"></canvas>
+
+<div id="cards" class="hidden">
+  <section id="titleCard" class="card hidden">
+    <div class="brand">
+      <h1>SKYWARD<span>CANYON CORRIDOR</span></h1>
+      <p class="tagline">Three sorties over one procedurally carved coast: a gorge full of light
+        gates, a fuel-starved climb to a shelf strip at 4,050 ft, and a hurt airframe coming home
+        through a squall.</p>
+      <div class="airframe">AIRFRAME · VIREO SR-2 · 4,200 KG · 22 M² WING</div>
+      <div id="controlList"></div>
+    </div>
+    <div id="missionList"></div>
+  </section>
+
+  <section id="pauseCard" class="card hidden">
+    <h2>PAUSED</h2>
+    <div id="pauseControls"></div>
+    <p class="footnote"><b>P</b> or <b>Esc</b> to fly on · <b>R</b> to restart the sortie</p>
+  </section>
+
+  <section id="debriefCard" class="card hidden">
+    <h2>DEBRIEF</h2>
+    <p id="debriefTitle" class="outcome"></p>
+    <div id="debriefLines"></div>
+    <div class="totalRow"><span>SORTIE SCORE</span><span id="debriefTotal">0</span></div>
+    <div id="debriefStats"></div>
+    <p class="footnote"><b>R</b> to fly it again · <b>Enter</b> for the mission board</p>
+  </section>
+</div>
+
+<p id="hint"></p>
+<p id="status" role="status" aria-live="polite"></p>
+
+<script>
+  // If a module fails to load or throws, say so on the page instead of leaving a black canvas.
+  // The message also lets the screenshot harness tell a broken frame from a dark one.
+  window.addEventListener('error', function reportFailure(event) {
+    var hint = document.getElementById('hint');
+    if (hint) hint.textContent = 'ERROR: ' + (event.message || 'script failed to load');
+    document.title = 'ERROR: ' + (event.message || 'script failed to load');
+  });
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
