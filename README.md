@@ -1,5 +1,10 @@
 # SKYWARD: CANYON CORRIDOR
 
+[![make.fun](https://make.fun/badge/best-flight-game-20261219-1200.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+[![rank](https://make.fun/badge/best-flight-game-20261219-1200/yihow1337/mf-flight-20261219/rank.svg)](https://make.fun/bounty/best-flight-game-20261219-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+[![reward](https://make.fun/badge/best-flight-game-20261219-1200/yihow1337/mf-flight-20261219/reward.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+
+
 An original 3D flight game for the desktop browser, built for make.fun's *best flight game*
 bounty. You fly the **VIREO SR-2**, a single-seat canyon-running jet, through three sorties over
 one procedurally carved coast — a river gorge strung with light gates, a fuel-starved climb to a
